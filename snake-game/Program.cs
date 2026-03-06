@@ -16,55 +16,42 @@ class Posicion
 
 class Program
 {
-    static Posicion GenerarManzanaSegura(List<Posicion> cuerpo, List<Posicion> otrasManzanas, Random rnd)
+    void MenuPrincipal()
     {
-        Posicion nuevaManzana = new Posicion(0, 0);
-        bool posicionValida = false;
+        Console.SetCursorPosition(18, 8);
+        Console.ForegroundColor = ConsoleColor.Yellow;
+        Console.WriteLine("╔════════════════╗");
+        Console.SetCursorPosition(18, 9);
+        Console.WriteLine("║   SNAKE GAME   ║");
+        Console.SetCursorPosition(18, 10);
+        Console.WriteLine("║================║");
+        Console.SetCursorPosition(18, 11);
+        Console.WriteLine("║    1. Jugar    ║");
+        Console.SetCursorPosition(18, 12);
+        Console.WriteLine("║    2. Salir    ║");
+        Console.SetCursorPosition(18, 13);
+        Console.WriteLine("╚════════════════╝");
 
-        while (!posicionValida)
+        while (true)
         {
-            nuevaManzana.X = rnd.Next(1, 25);
-            nuevaManzana.Y = rnd.Next(2, 20);
-            posicionValida = true;
-
-            // Verificar que no caiga adentro de la serpiente
-            foreach (Posicion parte in cuerpo)
+            if (Console.KeyAvailable)
             {
-                if (nuevaManzana.X == parte.X && nuevaManzana.Y == parte.Y)
+                ConsoleKeyInfo tecla = Console.ReadKey(true);
+                if (tecla.Key == ConsoleKey.D1)
                 {
-                    posicionValida = false;
-                    break;
+                    Console.Clear();
+                    break; // Salimos del menú y comenzamos el juego
                 }
-            }
-
-            // Verificar que no caiga justo arriba de otra manzana
-            if (posicionValida)
-            {
-                foreach (Posicion m in otrasManzanas)
+                else if (tecla.Key == ConsoleKey.D2)
                 {
-                    if (nuevaManzana.X == m.X && nuevaManzana.Y == m.Y)
-                    {
-                        posicionValida = false;
-                        break;
-                    }
+                    Environment.Exit(0); // Cerramos la aplicación
                 }
             }
         }
-
-        return nuevaManzana;
     }
 
-    static void Main()
+    void StartGame()
     {
-        Program juego = new Program();
-
-        Console.WindowHeight = 22;
-        Console.WindowWidth = 52;
-        Console.BufferHeight = 22;
-        Console.BufferWidth = 52;
-        Console.CursorVisible = false;
-        Console.Clear();
-
         // Dibujar bordes
         Console.ForegroundColor = ConsoleColor.DarkGray;
         Console.SetCursorPosition(1, 1);
@@ -93,6 +80,8 @@ class Program
         int puntos = 0;
         int manzanasComidas = 0;
         int velocidad = 120;
+        int velocidadExtra = 0;
+        int velocidadExtraLimite = 30;
         bool juegoTerminado = false;
 
         Random rnd = new Random();
@@ -203,23 +192,106 @@ class Program
                 cuerpo.RemoveAt(cuerpo.Count - 1);
             }
 
-            Thread.Sleep(velocidad);
-        }
+            if (velocidadExtra < velocidadExtraLimite)
+                velocidadExtra = (manzanasComidas / 5) * 5;
 
+            Thread.Sleep(velocidad - velocidadExtra);
+        }
+        GameOver(puntos);
+    }
+
+    void GameOver(int puntaje)
+    {
         //Mensaje de final del juego
-        Console.SetCursorPosition(13, 9);
+        Console.SetCursorPosition(13, 7);
         Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine("╔═══════════════════════╗");
-        Console.SetCursorPosition(13, 10);
+        Console.SetCursorPosition(13, 8);
         Console.WriteLine("║    ¡FIN DEL JUEGO!    ║");
+        Console.SetCursorPosition(13, 9);
+        Console.WriteLine("║=======================║");
+        Console.SetCursorPosition(13, 10);
+        Console.WriteLine($"║  Puntaje total: {puntaje.ToString().PadRight(4)}  ║");
         Console.SetCursorPosition(13, 11);
         Console.WriteLine("║=======================║");
         Console.SetCursorPosition(13, 12);
-        Console.WriteLine($"║  Puntaje total: {puntos.ToString().PadRight(4)}  ║");
+        Console.WriteLine("║  1. Volver a jugar    ║");
         Console.SetCursorPosition(13, 13);
+        Console.WriteLine("║  2. Salir             ║");
+        Console.SetCursorPosition(13, 14);
         Console.WriteLine("╚═══════════════════════╝");
 
-        Console.ReadLine();
+        while (true)
+        {
+            if (Console.KeyAvailable)
+            {
+                ConsoleKeyInfo tecla = Console.ReadKey(true);
+                if (tecla.Key == ConsoleKey.D1)
+                {
+                    Console.Clear();
+                    break; // Salimos del menú y comenzamos el juego
+                }
+                else if (tecla.Key == ConsoleKey.D2)
+                {
+                    Environment.Exit(0); // Cerramos la aplicación
+                }
+            }
+        }
+    }
+    
+    static Posicion GenerarManzanaSegura(List<Posicion> cuerpo, List<Posicion> otrasManzanas, Random rnd)
+    {
+        Posicion nuevaManzana = new Posicion(0, 0);
+        bool posicionValida = false;
+
+        while (!posicionValida)
+        {
+            nuevaManzana.X = rnd.Next(1, 25);
+            nuevaManzana.Y = rnd.Next(2, 20);
+            posicionValida = true;
+
+            // Verificar que no caiga adentro de la serpiente
+            foreach (Posicion parte in cuerpo)
+            {
+                if (nuevaManzana.X == parte.X && nuevaManzana.Y == parte.Y)
+                {
+                    posicionValida = false;
+                    break;
+                }
+            }
+
+            // Verificar que no caiga justo arriba de otra manzana
+            if (posicionValida)
+            {
+                foreach (Posicion m in otrasManzanas)
+                {
+                    if (nuevaManzana.X == m.X && nuevaManzana.Y == m.Y)
+                    {
+                        posicionValida = false;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return nuevaManzana; // Devolvemos la manzana 100% segura
     }
 
+    static void Main()
+    {
+        Program juego = new Program();
+        Console.Title = "Snake Game";
+
+        // Definir tamaño de la consola y ocultar el cursor
+        Console.WindowHeight = 22;
+        Console.WindowWidth = 52;
+        Console.BufferHeight = 22;
+        Console.BufferWidth = 52;
+        Console.CursorVisible = false;
+        Console.Clear();
+
+        juego.MenuPrincipal();
+        while (true)
+            juego.StartGame();
+    }
 }
